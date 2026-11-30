@@ -1,4 +1,6 @@
 allowBuilds:
   esbuild: true
-# Blocks packages published less than a day ago, in case a fresh release turns out compromised.
-minimumReleaseAge: 1440
+# Blocks packages published less than a week ago, in case a fresh release turns out compromised.
+minimumReleaseAge: 10080
+# Refuses to install under any Node version other than the one engines.node pins.
+engineStrict: true

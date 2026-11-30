@@ -38,7 +38,7 @@ The [privacy policy](PRIVACY.md) explains what the extension handles and why.
 
 ## Build and test
 
-Needs Node 26, pnpm 12 and the zip and unzip commands.
+Needs Node 26.13.1 (pinned in `.nvmrc`), pnpm 12 and the zip and unzip commands.
 
 ```sh
 pnpm install
