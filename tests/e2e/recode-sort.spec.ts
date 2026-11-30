@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { installExtStub } from './ext-stub'
+import { EXT_STUB_SCRIPT } from './ext-stub'
 import { installExtStore } from './ext-store-stub'
 import { expect, test } from './extension'
 import { openWithSwitchOff } from './settings-switch'
@@ -15,7 +15,7 @@ const FEATURE_SWITCH_LABEL = 'Recode sort'
 const ASCENDING_LABEL = 'This page: Description A→Z'
 
 async function openResults(page: Page): Promise<void> {
-  await page.addInitScript(installExtStub)
+  await page.addInitScript(EXT_STUB_SCRIPT)
   await page.addInitScript(installExtStore)
   await page.goto(RECODE_URL)
 }

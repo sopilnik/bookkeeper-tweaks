@@ -109,8 +109,9 @@ src/settings-page/settings.ts → src/settings-page/form.ts
   (`accessTokenOf`), the PDF answer (`fetchPdf`) and an event's detail (`directionOf`). The extension's own storage
   holds the settings under one key of `chrome.storage.local`.
 - Roles and access matrix: none. The one permission is `storage`, and the content scripts match go.xero.com only.
-- Public entry points: none on the network. The content scripts on their pages, the settings page from the toolbar
-  icon, and the recode-sort events on the Find and recode page.
+- Public entry points: none on the network. The content scripts on their pages, the settings page (from the toolbar
+  icon, and as the options page in a tab of its own: `options_ui` in `manifest.json`), and the recode-sort events on
+  the Find and recode page.
 - Classes of data: the user's settings, kept in the browser; the Xero session token, held only while one request runs;
   the invoice PDF, kept as a blob address for a minute after printing. Nothing goes anywhere but go.xero.com.
 - Secrets: none. CI uses only its read-only token; the store account stays with the owner. The manifest's `key` is the
