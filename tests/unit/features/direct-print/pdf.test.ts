@@ -107,7 +107,7 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('fetchPdf', () => {
+describe('fetchPdf, the request', () => {
   it('gives the bytes of a PDF answer and passes the request on', async () => {
     const fake = answerWith(new Response(PDF_BYTES, { headers: PDF_TYPE }))
     const pdf = await fetchPdf(REQUEST, new AbortController().signal)
@@ -197,6 +197,14 @@ describe('fetchPdf', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
+  it('gives null when the request fails', async () => {
+    answerWith(OFFLINE)
+
+    expect(await fetchPdf(REQUEST, new AbortController().signal)).toBeNull()
+  })
+})
+
+describe('fetchPdf, the answer', () => {
   it('gives null, without reading the body, for a declared length over ten mebibytes', async () => {
     const response = new Response(PDF_BYTES, { headers: { ...PDF_TYPE, 'content-length': String(LIMIT_BYTES + 1) } })
 
@@ -262,12 +270,6 @@ describe('fetchPdf', () => {
 
   it('gives null for an answer that is not a PDF', async () => {
     answerWith(new Response(PDF_BYTES, { headers: HTML_TYPE }))
-
-    expect(await fetchPdf(REQUEST, new AbortController().signal)).toBeNull()
-  })
-
-  it('gives null when the request fails', async () => {
-    answerWith(OFFLINE)
 
     expect(await fetchPdf(REQUEST, new AbortController().signal)).toBeNull()
   })
