@@ -45,6 +45,33 @@ function answerNever(): Mock<typeof fetch> {
   return fake
 }
 
+// Makes the page's fetch answer with a PDF's headers and then send no bytes; like the browser's, the body fails once
+// the request's signal aborts. reading settles when the body is first read
+function answerThenStall(): { fake: Mock<typeof fetch>, reading: Promise<void> } {
+  let markReading = (): void => undefined
+  const reading = new Promise<void>((resolve) => {
+    markReading = resolve
+  })
+  const fake = vi.fn<typeof fetch>((_url, init) => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        init?.signal?.addEventListener('abort', () => {
+          controller.error(new DOMException('The operation was aborted.', 'AbortError'))
+        })
+      },
+      pull() {
+        markReading()
+      },
+    }, { highWaterMark: 0 })
+
+    return Promise.resolve(new Response(body, { headers: PDF_TYPE }))
+  })
+
+  vi.stubGlobal('fetch', fake)
+
+  return { fake, reading }
+}
+
 // The signal the page's fetch was given
 function signalOf(fake: Mock<typeof fetch>): AbortSignal | null | undefined {
   const [, init] = fake.mock.calls[0]
@@ -121,6 +148,31 @@ describe('fetchPdf', () => {
     expect(signalOf(fake)?.aborted).toBe(false)
 
     await vi.advanceTimersByTimeAsync(1)
+
+    expect(signalOf(fake)?.aborted).toBe(true)
+    expect(await pending).toBeNull()
+  })
+
+  it('gives null when the body has not arrived within thirty seconds', async () => {
+    vi.useFakeTimers()
+
+    const { fake, reading } = answerThenStall()
+    const pending = fetchPdf(REQUEST, new AbortController().signal)
+
+    await reading
+    await vi.advanceTimersByTimeAsync(LIMIT_MS)
+
+    expect(signalOf(fake)?.aborted).toBe(true)
+    expect(await pending).toBeNull()
+  })
+
+  it('stops the request when the caller stops while the body is arriving', async () => {
+    const { fake, reading } = answerThenStall()
+    const caller = new AbortController()
+    const pending = fetchPdf(REQUEST, caller.signal)
+
+    await reading
+    caller.abort()
 
     expect(signalOf(fake)?.aborted).toBe(true)
     expect(await pending).toBeNull()
