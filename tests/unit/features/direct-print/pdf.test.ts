@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Mock } from 'vitest'
 import { fetchPdf } from '../../../../src/features/direct-print/pdf'
 import type { PdfRequest } from '../../../../src/features/direct-print/request'
 
@@ -16,8 +17,8 @@ const LIMIT_BYTES = 10485760
 const MEBIBYTE = 1048576
 
 // Makes the page's fetch answer with the response, or fail with the error
-function answerWith(answer: Response | Error): ReturnType<typeof vi.fn> {
-  const fake = vi.fn(() => (answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer)))
+function answerWith(answer: Response | Error): Mock<typeof fetch> {
+  const fake = vi.fn<typeof fetch>(() => (answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer)))
 
   vi.stubGlobal('fetch', fake)
 
@@ -26,15 +27,15 @@ function answerWith(answer: Response | Error): ReturnType<typeof vi.fn> {
 
 // Makes the page's fetch wait until its signal aborts, as the browser's does when the server never answers; like the
 // browser's, it fails at once on a signal that has already aborted
-function answerNever(): ReturnType<typeof vi.fn> {
-  const fake = vi.fn((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+function answerNever(): Mock<typeof fetch> {
+  const fake = vi.fn<typeof fetch>((_url, init) => new Promise((_resolve, reject) => {
     const fail = (): void => {
       reject(new DOMException('The operation was aborted.', 'AbortError'))
     }
 
-    init.signal?.addEventListener('abort', fail)
+    init?.signal?.addEventListener('abort', fail)
 
-    if (init.signal?.aborted) {
+    if (init?.signal?.aborted) {
       fail()
     }
   }))
@@ -45,10 +46,10 @@ function answerNever(): ReturnType<typeof vi.fn> {
 }
 
 // The signal the page's fetch was given
-function signalOf(fake: ReturnType<typeof vi.fn>): AbortSignal | null | undefined {
-  const [, init] = fake.mock.calls[0] as [string, RequestInit]
+function signalOf(fake: Mock<typeof fetch>): AbortSignal | null | undefined {
+  const [, init] = fake.mock.calls[0]
 
-  return init.signal
+  return init?.signal
 }
 
 // A PDF answer without a declared length, streamed in chunks of a mebibyte; cancelled tells whether its reader stopped

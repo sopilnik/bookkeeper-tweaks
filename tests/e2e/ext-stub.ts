@@ -1,9 +1,9 @@
 // Stands in for Ext JS on the Find and recode fixture: a combo's trigger opens and closes its list in <body> (id: the
 // combo's id plus "-boundlist"), an item sets the combo, Prev and Next step the page. Like Ext 4.2, the trigger and the
-// item focus the combo's field, and the browser scrolls it into view. Every action Xero would perform
-// is appended to data-bt-performed on <html>, and the total is written again after each one, as Ext redraws the
-// results. Playwright serializes only a single function, so EXT_STUB_SCRIPT gives the page STUB and the source of every
-// function below in one scope; unit tests call installExtStub directly and remove it with the returned function
+// item focus the combo's field, and the browser scrolls it into view. Every action Xero would perform is appended to
+// data-bt-performed on <html>, and the total is written again after each one, as Ext redraws the results. Playwright
+// serializes only a single function, so EXT_STUB_SCRIPT gives the page STUB and the source of every function below in
+// one scope; unit tests call installExtStub directly and remove it with the returned function
 const STUB = {
   triggerSelector: '.x-form-trigger',
   comboSelector: 'table.x-field',
