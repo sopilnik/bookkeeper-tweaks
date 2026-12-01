@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { installBillsStub } from './bills-stub'
-import { installExtStub } from './ext-stub'
+import { EXT_STUB_SCRIPT } from './ext-stub'
 import { expect, test } from './extension'
 import { openWithSwitchOff } from './settings-switch'
 
@@ -91,7 +91,7 @@ test.describe('Top pager on the classic invoice list', () => {
 
 test.describe('Top pager on Find and recode', () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(installExtStub)
+    await page.addInitScript(EXT_STUB_SCRIPT)
     await page.goto(RECODE_URL)
   })
 
