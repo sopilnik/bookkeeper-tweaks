@@ -1,1 +1,2 @@
 tests/** task-size=exclude
+pnpm-lock.yaml task-size=exclude
